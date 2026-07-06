@@ -7,8 +7,8 @@ details
 ## Our Team
 - **Tech Lead:** İsmail Han Duman
 - **Project Manager:** Yunus Emre Can Sümeralp
-- **Project Owner:** 
-- **Developer:** Yunus Emre Ayçiçek, Ali Abbas Koşaca, Vedat Zeybek
+- **Project Owner:** Yunus Emre Ayçiçek
+- **Developer:** Ali Abbas Koşaca, Vedat Zeybek
 
 ## Git Documentation
 ### Main Branches
