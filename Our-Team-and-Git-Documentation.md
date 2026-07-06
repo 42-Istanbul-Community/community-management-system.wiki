@@ -7,7 +7,6 @@
 - **Developer:** Yunus Emre Ayçiçek, Ali Abbas Koşaca, Vedat Zeybek
 
 ## Git Documentation
-
 ### Main Branches
 - prod
   - Default main branch for end user.
@@ -21,7 +20,7 @@
 - devops
   - Branch used for infrastructure, CI/CD, Docker, Docker Compose and deployment-related changes (`devops-dev`).
 
-
+### Git Pattern Design
 ```mermaid
 flowchart TD
     A(frontend-dev)
