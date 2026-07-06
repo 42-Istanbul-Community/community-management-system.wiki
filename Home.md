@@ -119,7 +119,6 @@ Kibana).
 - Minor: Implement advanced search functionality with filters, sorting, and pagination.
 - Major: Complete accessibility compliance (WCAG 2.1 AA) with screen reader
 support, keyboard navigation, and assistive technologies.
-- Major: Complete accessibility compliance (WCAG 2.1 AA) with screen reader
 - Major: Backend as microservices.
   - Design loosely-coupled services with clear interfaces.
   - Use REST APIs or message queues for communication.
