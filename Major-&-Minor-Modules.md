@@ -1,4 +1,3 @@
-# Major & Minor Modules
 ## IV.1 Web
 - Minor: Use a frontend framework (React, Vue, Angular, Svelte, etc.).
 - Minor: Use a backend framework (Express, Fastify, NestJS, Django, etc.).
