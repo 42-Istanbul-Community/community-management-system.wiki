@@ -9,10 +9,12 @@ We use PostgreSQL
    * name: varchar(64)
    * image_path: varchar(255), nul
    * role: enum('superadmin', 'normal'), default 'normal'
+   * created_at: timestamptz now()
 
 ## Auth Service
 
 * user_auth
+   * id: uuid, PK, default gen_random_uuid()
    * user_id: uuid, FK
    * email: varchar(255), unique
    * password_hash: varchar(255)
@@ -20,6 +22,7 @@ We use PostgreSQL
 * user_sessions
    * id: uuid, PK, default gen_random_uuid()
    * user_id: uuid, FK
+   * session_token: varchar(255), unique
    * refresh_token: varchar(255), unique
    * expires_at: timestamptz
    * revoked_at: timestamptz, null
