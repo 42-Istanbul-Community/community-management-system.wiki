@@ -7,16 +7,24 @@ We use PostgreSQL
 * users
    * id: uuid, PK, default gen_random_uuid()
    * name: varchar(64)
-   * image_path: varchar(255), null
+   * image_path: varchar(255), nul
+   * role: enum('superadmin', 'normal'), default 'normal'
+
+## Auth Service
+
+* user_auth
+   * user_id: uuid, FK
    * email: varchar(255), unique
    * password_hash: varchar(255)
-   * role: enum('superadmin', 'normal'), default 'normal'
+
 * user_sessions
    * id: uuid, PK, default gen_random_uuid()
    * user_id: uuid, FK
    * refresh_token: varchar(255), unique
    * expires_at: timestamptz
    * revoked_at: timestamptz, null
+
+
 ## Community Service
  
 * communities
