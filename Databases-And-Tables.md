@@ -34,6 +34,7 @@ We use PostgreSQL
    * id: uuid, PK, default gen_random_uuid()
    * name: varchar(128)
    * slug: varchar(64), unique
+   * description: TEXT
    * rules_path: varchar(255), null
    * status: enum('active', 'inactive')
    * visibility: enum('public', 'private')
@@ -52,12 +53,14 @@ We use PostgreSQL
 * community_create_requests
    * id: uuid, PK, default gen_random_uuid()
    * rules_path: varchar(255), null
+   * description: TEXT
    * user_id: uuid, FK
    * message: text
    * name: varchar(128)
    * status: enum('pending', 'rejected', 'accepted')
    * reviewed_by: uuid, FK, null
    * created_at: timestamptz now()
+   * reviewed_at:  timestamptz, null
 
 ## Membership Service
  
