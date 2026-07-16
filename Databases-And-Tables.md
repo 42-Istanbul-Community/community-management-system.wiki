@@ -26,7 +26,7 @@ We use PostgreSQL
    * refresh_token: varchar(255), unique
    * expires_at: timestamptz
    * revoked_at: timestamptz, null
-
+   * created_at: timestamptz now()
 
 ## Community Service
  
@@ -38,13 +38,17 @@ We use PostgreSQL
    * status: enum('active', 'inactive')
    * visibility: enum('public', 'private')
    * access: enum('open', 'request', 'closed')
+   * created_at: timestamptz now()
+
 * tags
    * id: integer, PK, GENERATED ALWAYS AS IDENTITY
    * name: varchar(32), unique
+
 * community_tags
    * id: integer, PK, GENERATED ALWAYS AS IDENTITY
    * community_id: uuid, FK
    * tag_id: integer, FK
+
 * community_create_requests
    * id: uuid, PK, default gen_random_uuid()
    * rules_path: varchar(255), null
@@ -53,6 +57,8 @@ We use PostgreSQL
    * name: varchar(128)
    * status: enum('pending', 'rejected', 'accepted')
    * reviewed_by: uuid, FK, null
+   * created_at: timestamptz now()
+
 ## Membership Service
  
 * community_members
