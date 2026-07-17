@@ -6,6 +6,7 @@
 • /register
 • /communities - (Community list with filter.)
 • /communities/:slug - (Community details with diffrent pannels for role.)
+• /communities/:slug/application-form
 ```
 ### Community Members Only
 ```
