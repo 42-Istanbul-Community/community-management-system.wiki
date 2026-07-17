@@ -58,6 +58,10 @@ Kibana).
   - Create custom Grafana dashboards.
   - Set up alerting rules.
   - Secure access to Grafana.
+- Major: Backend as microservices.
+  - Design loosely-coupled services with clear interfaces.
+  - Use REST APIs or message queues for communication.
+  - Each service should have a single responsibility
 ## IV.8 Data and Analytics
 - Minor: Data export and import functionality.
   - Export data in multiple formats (JSON, CSV, XML, etc.).
@@ -79,10 +83,6 @@ Kibana).
 - Minor: Implement advanced search functionality with filters, sorting, and pagination.
 - Major: Complete accessibility compliance (WCAG 2.1 AA) with screen reader
 support, keyboard navigation, and assistive technologies.
-- Major: Backend as microservices.
-  - Design loosely-coupled services with clear interfaces.
-  - Use REST APIs or message queues for communication.
-  - Each service should have a single responsibility
 - Major: Standard user management and authentication.
   - Users can update their profile information.
   - Users can upload an avatar (with a default avatar if none provided).
