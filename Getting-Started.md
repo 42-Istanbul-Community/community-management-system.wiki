@@ -1,0 +1,30 @@
+### Prerequisites
+
+- Docker
+- Docker Compose
+
+### Installation
+
+Notes:
+- Change DATA_DIR on .env
+- Replace your own passwords with your strong passwords on secrets.
+
+```bash
+git clone git@github.com:42-Istanbul-Community/community-management-system.git
+cd community-management-system
+cp .env.example .env
+cd secrets
+find . -type f -name "*.example" -exec bash -c 'mv "$1" "${1%.example}.txt"' _ {} \;
+```
+
+### Run
+
+```bash
+make
+```
+
+### Stop
+
+```bash
+make down
+```
