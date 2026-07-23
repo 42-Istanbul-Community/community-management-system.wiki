@@ -15,6 +15,7 @@ cd community-management-system
 cp .env.example .env
 cd secrets
 find . -type f -name "*.example" -exec bash -c 'cp "$1" "${1%.example}.txt"' _ {} \;
+cd ..
 ```
 
 ### Run
