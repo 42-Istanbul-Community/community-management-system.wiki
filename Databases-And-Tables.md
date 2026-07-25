@@ -7,7 +7,7 @@ We use PostgreSQL
 * users
    * id: uuid, PK, default gen_random_uuid()
    * name: varchar(64)
-   * image_path: varchar(255), nul
+   * picture: varchar(255), default null
    * role: enum('superadmin', 'normal'), default 'normal'
    * created_at: timestamptz now()
 
