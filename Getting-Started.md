@@ -12,7 +12,7 @@ Notes:
 ```bash
 git clone git@github.com:42-Istanbul-Community/community-management-system.git
 cd community-management-system
-cp .env.example .env
+find . -type f -name ".env.example" -exec sh -c 'cp "$1" "${1%.example}"' _ {} \;
 cd secrets
 find . -type f -name "*.example" -exec bash -c 'cp "$1" "${1%.example}.txt"' _ {} \;
 cd ..
