@@ -17,6 +17,12 @@ find . -type f -name ".env*.example" -exec sh -c ' cp "$1" "${1%.example}"' _ {}
 find ./secrets -type f -name "*.example" -exec sh -c 'cp "$1" "${1%.example}.txt"' _ {} \;
 ```
 
+#### for wsl
+
+```bash
+find . -type f -name "*.sh" -print0 | xargs -0 sed -i 's/\r$//'
+```
+
 ### Run
 
 ```bash
