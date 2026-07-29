@@ -38,7 +38,7 @@ We use PostgreSQL
    * rules_path: varchar(255), null
    * status: enum('active', 'inactive')
    * visibility: enum('public', 'private')
-   * access: enum('open', 'request', 'closed')
+   * access: enum('open', 'restricted', 'closed')
    * created_at: timestamptz now()
 
 * tags
