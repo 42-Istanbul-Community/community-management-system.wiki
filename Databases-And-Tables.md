@@ -57,7 +57,7 @@ We use PostgreSQL
    * user_id: uuid, FK
    * message: text
    * name: varchar(128)
-   * status: enum('pending', 'rejected', 'accepted')
+   * status: enum('pending', 'approved', 'rejected')
    * reviewed_by: uuid, FK, null
    * created_at: timestamptz now()
    * reviewed_at:  timestamptz, null
