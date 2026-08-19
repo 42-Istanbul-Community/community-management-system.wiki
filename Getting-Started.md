@@ -26,7 +26,8 @@ find . -type f -name "*.sh" -print0 | xargs -0 sed -i 's/\r$//'
 ### Run
 
 ```bash
-make
+make build
+make up
 ```
 
 ### Stop
