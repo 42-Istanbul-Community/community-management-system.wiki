@@ -6,7 +6,6 @@
 ### Installation
 
 Notes:
-- Change DATA_DIR on .env
 - Replace your own passwords with your strong passwords on secrets.
 
 ```bash
