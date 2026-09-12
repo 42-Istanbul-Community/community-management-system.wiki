@@ -7,8 +7,8 @@ We use PostgreSQL
 * users
    * id: uuid, PK, default gen_random_uuid()
    * name: varchar(64)
-   * picture: varchar(255), default null
-   * role: enum('superadmin', 'normal'), default 'normal'
+   * picture: varchar(256), default null
+   * role: enum('super_admin', 'normal'), default 'normal'
    * created_at: timestamptz now()
 
 ## Auth Service
@@ -17,16 +17,7 @@ We use PostgreSQL
    * id: uuid, PK, default gen_random_uuid()
    * user_id: uuid, FK
    * email: varchar(255), unique
-   * password_hash: varchar(255)
-
-* user_sessions
-   * id: uuid, PK, default gen_random_uuid()
-   * user_id: uuid, FK
-   * session_token: varchar(255), unique
-   * refresh_token: varchar(255), unique
-   * expires_at: timestamptz
-   * revoked_at: timestamptz, null
-   * created_at: timestamptz now()
+   * password_hash: text not null
 
 ## Community Service
  
@@ -35,6 +26,8 @@ We use PostgreSQL
    * name: varchar(128)
    * slug: varchar(64), unique
    * description: TEXT
+   * picture: varchar(255), default null
+   * background_picture: varchar(255), default null
    * rules_path: varchar(255), null
    * status: enum('active', 'inactive')
    * visibility: enum('public', 'private')
@@ -45,8 +38,11 @@ We use PostgreSQL
    * id: integer, PK, GENERATED ALWAYS AS IDENTITY
    * name: varchar(32), unique
 
+* community_create_request_tags
+   * request_id: uuid, FK
+   * tag_id: integer, FK
+
 * community_tags
-   * id: integer, PK, GENERATED ALWAYS AS IDENTITY
    * community_id: uuid, FK
    * tag_id: integer, FK
 
@@ -57,7 +53,11 @@ We use PostgreSQL
    * user_id: uuid, FK
    * message: text
    * name: varchar(128)
+   * picture: varchar(255), default null
+   * background_picture: varchar(255), default null
    * status: enum('pending', 'approved', 'rejected')
+   * access: enum('open', 'restricted', 'closed')
+   * visibility: enum('public', 'private')
    * reviewed_by: uuid, FK, null
    * created_at: timestamptz now()
    * reviewed_at:  timestamptz, null
@@ -70,10 +70,12 @@ We use PostgreSQL
    * user_id: uuid, FK
    * role: enum('member', 'moderator', 'admin')
    * joined_at: timestamptz, default now()
+
 * moderator_permissions
    * id: uuid, PK, default gen_random_uuid()
    * community_id: uuid, FK
-   * permission: jsonb
+   * permission: jsonb  # this Array<String>
+
 * community_join_requests
    * id: uuid, PK, default gen_random_uuid()
    * user_id: uuid, FK
@@ -81,6 +83,8 @@ We use PostgreSQL
    * message: text
    * status: enum('pending', 'rejected', 'accepted')
    * reviewed_by: uuid, FK, null
+   * reviewed_at: timestamptz, default null
+
 ## Content Service
  
 * announcements
@@ -93,11 +97,15 @@ We use PostgreSQL
    * attachments: jsonb, null
    * visibility: enum('all', 'community_page', 'member', 'moderator')
    * created_at: timestamptz, default now()
+
 * events
    * id: uuid, PK, default gen_random_uuid()
    * community_id: uuid, FK
    * author_id: uuid, FK
    * capacity: integer, null
+   * title: varchar(200), not null
+   * content: text, not null
+   * attachments: jsonb, default null
    * pinned_until: timestamptz, null (<= end_at olmalı)
    * visibility: enum('all', 'community_page', 'member', 'moderator')
    * access: enum('all', 'member', 'moderator')
@@ -105,29 +113,14 @@ We use PostgreSQL
    * access_end_at: timestamptz, null
    * start_at: timestamptz
    * end_at: timestamptz, null
+   * created_at:timestamptz, default now()
+
 * event_participants
    * id: uuid, PK, default gen_random_uuid()
    * event_id: uuid, FK
    * user_id: uuid, FK
    * status: enum('requested', 'joined', 'no_show')
-## Notification Service
- 
-* notifications
-   * id: uuid, PK, default gen_random_uuid()
-   * user_id: uuid, FK
-   * type: varchar(64) — örn. 'application.accepted'
-   * title: varchar(200)
-   * message: text
-   * read_at: timestamptz, null
-## Log Service
- 
-* admin_logs
-   * id: integer, PK, GENERATED ALWAYS AS IDENTITY
-   * actor_id: uuid
-   * action: varchar(64)
-   * target_type: varchar(32)
-   * target_id: uuid
-   * meta: jsonb
+   * joined_at: timestampz, default now()
 
 
 ```mermaid
@@ -136,18 +129,17 @@ erDiagram
     users {
         uuid id PK "default gen_random_uuid()"
         varchar(64) name
-        varchar(255) image_path "nullable"
-        varchar(255) email UK
-        varchar(255) password_hash
-        enum role "superadmin or normal, default normal"
+        varchar(256) picture "nullable"
+        enum role "super_admin or normal, default 'normal'"
+        timestamptz created_at "now()"
     }
 
-    user_sessions {
+    %% ===== Auth Service =====
+    user_auth {
         uuid id PK "default gen_random_uuid()"
         uuid user_id FK
-        varchar(255) refresh_token UK
-        timestamptz expires_at
-        timestamptz revoked_at "nullable"
+        varchar(255) email UK
+        text password_hash "not null"
     }
 
     %% ===== Community Service =====
@@ -155,10 +147,14 @@ erDiagram
         uuid id PK "default gen_random_uuid()"
         varchar(128) name
         varchar(64) slug UK
+        text description
+        varchar(255) picture "default null"
+        varchar(255) background_picture "default null"
         varchar(255) rules_path "nullable"
         enum status "active or inactive"
         enum visibility "public or private"
-        enum access "open, request or closed"
+        enum access "open, restricted or closed"
+        timestamptz created_at "now()"
     }
 
     tags {
@@ -166,8 +162,12 @@ erDiagram
         varchar(32) name UK
     }
 
+    community_create_request_tags {
+        uuid request_id FK
+        integer tag_id FK
+    }
+
     community_tags {
-        integer id PK "GENERATED ALWAYS AS IDENTITY"
         uuid community_id FK
         integer tag_id FK
     }
@@ -175,11 +175,18 @@ erDiagram
     community_create_requests {
         uuid id PK "default gen_random_uuid()"
         varchar(255) rules_path "nullable"
+        text description
         uuid user_id FK
         text message
         varchar(128) name
-        enum status "pending, rejected or accepted"
+        varchar(255) picture "default null"
+        varchar(255) background_picture "default null"
+        enum status "pending, approved or rejected"
+        enum access "open, restricted or closed"
+        enum visibility "public or private"
         uuid reviewed_by FK "nullable"
+        timestamptz created_at "now()"
+        timestamptz reviewed_at "nullable"
     }
 
     %% ===== Membership Service =====
@@ -204,6 +211,7 @@ erDiagram
         text message
         enum status "pending, rejected or accepted"
         uuid reviewed_by FK "nullable"
+        timestamptz reviewed_at "default null"
     }
 
     %% ===== Content Service =====
@@ -224,13 +232,17 @@ erDiagram
         uuid community_id FK
         uuid author_id FK
         integer capacity "nullable"
-        timestamptz pinned_until "nullable, must be <= end_at"
+        varchar(200) title "not null"
+        text content "not null"
+        jsonb attachments "default null"
+        timestamptz pinned_until "nullable (<= end_at)"
         enum visibility "all, community_page, member or moderator"
         enum access "all, member or moderator"
         timestamptz access_start_at "nullable"
         timestamptz access_end_at "nullable"
         timestamptz start_at
         timestamptz end_at "nullable"
+        timestamptz created_at "default now()"
     }
 
     event_participants {
@@ -238,36 +250,21 @@ erDiagram
         uuid event_id FK
         uuid user_id FK
         enum status "requested, joined or no_show"
-    }
-
-    %% ===== Notification Service =====
-    notifications {
-        uuid id PK "default gen_random_uuid()"
-        uuid user_id FK
-        varchar(64) type "e.g. application.accepted"
-        varchar(200) title
-        text message
-        timestamptz read_at "nullable"
-    }
-
-    %% ===== Log Service =====
-    admin_logs {
-        integer id PK "GENERATED ALWAYS AS IDENTITY"
-        uuid actor_id
-        varchar(64) action
-        varchar(32) target_type "polymorphic type discriminator"
-        uuid target_id "polymorphic, points to table named by target_type"
-        jsonb meta
+        timestamptz joined_at "default now()"
     }
 
     %% ===== Relationships =====
-    users ||--o{ user_sessions : "owns"
+    
+    users ||--|| user_auth : "authenticates via"
 
     users ||--o{ community_create_requests : "submits (user_id)"
     users |o--o{ community_create_requests : "reviews (reviewed_by)"
 
+    community_create_requests ||--o{ community_create_request_tags : "tagged with"
+    tags ||--o{ community_create_request_tags : "used on request"
+
     communities ||--o{ community_tags : "tagged with"
-    tags ||--o{ community_tags : "used on"
+    tags ||--o{ community_tags : "used on community"
 
     communities ||--o{ community_members : "has"
     users ||--o{ community_members : "belongs to"
@@ -286,8 +283,4 @@ erDiagram
 
     events ||--o{ event_participants : "has"
     users ||--o{ event_participants : "joins"
-
-    users ||--o{ notifications : "receives"
-
-    users |o--o{ admin_logs : "performs (actor_id)"
 ```
